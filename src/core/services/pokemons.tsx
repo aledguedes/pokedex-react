@@ -12,7 +12,7 @@ import { mapPokemonDetail } from './pokemon-detail.mapper';
 import type { PokemonTypeFiltered } from '../types/pokemon-types-filtered.types';
 
 // Cache das referências dos Pokémon por tipo
-let cachedTypePokemons: IType['pokemon'] = [];
+let cachedTypePokemons: PokemonTypeFiltered['pokemon'] = [];
 
 // Consultar todos os pokémons
 export async function getPokemons(offset: number, limit: number): Promise<IPokemonList[]> {
