@@ -33,9 +33,14 @@ export function PokemonEvolution({ pokemon }: PokemonEvolutionProps) {
   const { weaknesses, resistances, immunities } = pokemon.battleEffectiveness;
 
   return (
-    <div className="flex flex-col gap-space-md">
+    <div
+      className={`
+      flex gap-space-md
+      ${stages.length <= 2 ? 'flex-col lg:flex-row' : 'flex-col'}
+    `}
+    >
       {/* Cadeia evolutiva */}
-      <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+      <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md flex-1 min-w-0">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-primary text-[22px]">account_tree</span>
@@ -150,7 +155,7 @@ export function PokemonEvolution({ pokemon }: PokemonEvolutionProps) {
       </div>
 
       {/* Eficácia em batalha */}
-      <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
+      <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm flex-1 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
           <h3 className="font-title-md text-title-md text-on-surface">Eficácia em Batalha</h3>
 

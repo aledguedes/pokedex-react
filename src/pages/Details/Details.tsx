@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 import type { PokemonDetail as PokemonDetailType } from '../../core/types/pokemonDetail.types';
 
-import { getPokemonById } from '../../services/pokemons';
+import { getPokemonById } from '../../core/services/pokemons';
 
 import { PokemonDetailSkeleton } from './components/PokemonDetailSkeleton/PokemonDetailSkeleton';
 import { PokemonDetailError } from './components/PokemonDetailError/PokemonDetailError';
