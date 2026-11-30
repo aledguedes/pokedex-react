@@ -1,0 +1,35 @@
+import type { PokemonDetail as PokemonDetailType } from '../../../../core/types/pokemonDetail.types';
+
+type DetailCardImageProps = {
+  pokemon: PokemonDetailType;
+};
+
+export function DetailCardImage({ pokemon }: DetailCardImageProps) {
+  const { identification } = pokemon;
+
+  return (
+    <div className="relative bg-surface-container-lowest rounded-xl p-space-lg shadow-sm overflow-hidden flex flex-col items-center">
+      <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-primary-fixed opacity-40 blur-3xl pointer-events-none"></div>
+
+      <div className="absolute -bottom-20 -right-20 w-72 h-72 rounded-full bg-secondary-fixed opacity-30 blur-2xl pointer-events-none"></div>
+
+      <div className="w-full flex items-center justify-between relative z-10">
+        <span className="px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-mono-id text-mono-id tracking-wider font-semibold">
+          #{String(identification.pokedexNumber).padStart(3, '0')}
+        </span>
+      </div>
+
+      <div className="relative z-10 w-full flex justify-center py-space-md">
+        <img
+          className="w-64 h-64 md:w-80 md:h-80 object-contain drop-shadow-xl transition-transform hover:scale-105 duration-300"
+          src={identification.image}
+          alt={`Imagem de ${identification.name}`}
+        />
+      </div>
+
+      <div className="relative z-10 flex items-center justify-center gap-space-sm mt-space-xs">
+        {/* Os tipos serão adicionados à interface PokemonDetail */}
+      </div>
+    </div>
+  );
+}
