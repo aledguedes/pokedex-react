@@ -1,4 +1,47 @@
-export function PokeFilters() {
+import { useEffect, useState } from 'react';
+import type { IResult } from '../../core/types/pokemom-list.types';
+import { pokemonTypeTranslations } from '../../core/util/pokemon-translations';
+import { getPokemonGenerations, getPokemonTypeDetails } from '../../core/services/pokemons';
+
+interface PokeFiltersProps {
+  filters: {
+    search: string;
+    type: string;
+    generation: string;
+  };
+  onFilterChange: (key: string, value: string) => void;
+}
+
+export function PokeFilters({ filters, onFilterChange }: PokeFiltersProps) {
+  // const [search, setSearch] = useState('');
+  const [types, setTypes] = useState<IResult[]>([]);
+  const [generations, setGenerations] = useState<IResult[]>([]);
+
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadFilters() {
+      try {
+        const [typesData, generationsData] = await Promise.all([
+          getPokemonTypeDetails(null),
+          getPokemonGenerations(),
+        ]);
+
+        setTypes(
+          typesData.results.filter((type) => Object.hasOwn(pokemonTypeTranslations, type.name)),
+        );
+
+        setGenerations(generationsData.results);
+      } catch (error) {
+        console.error('Erro ao carregar filtros:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadFilters();
+  }, []);
+
   return (
     <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm mb-space-xl flex flex-col gap-space-md">
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-space-md">
@@ -11,6 +54,13 @@ export function PokeFilters() {
             id="search-input"
             placeholder="Buscar por nome ou ID (ex: Pikachu, #025)..."
             type="text"
+            value={filters.search}
+            onChange={(event) => onFilterChange('search', event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                onFilterChange('search', event.currentTarget.value);
+              }
+            }}
           />
           <button
             aria-label="Limpar busca"
@@ -29,17 +79,16 @@ export function PokeFilters() {
             <select
               className="bg-transparent font-label-lg text-label-lg text-on-surface focus:outline-none cursor-pointer pr-space-sm"
               id="type-filter"
+              value={filters.type}
+              onChange={(event) => onFilterChange('type', event.target.value)}
+              disabled={loading}
             >
               <option value="all">Tipo: Todos</option>
-              <option value="Planta">Planta</option>
-              <option value="Fogo">Fogo</option>
-              <option value="Água">Água</option>
-              <option value="Elétrico">Elétrico</option>
-              <option value="Normal">Normal</option>
-              <option value="Fantasma">Fantasma</option>
-              <option value="Dragão">Dragão</option>
-              <option value="Psíquico">Psíquico</option>
-              <option value="Lutador">Lutador</option>
+              {types.map((type) => (
+                <option key={type.name} value={type.name}>
+                  {pokemonTypeTranslations[type.name]}
+                </option>
+              ))}
             </select>
           </div>
           <div className="relative flex items-center bg-surface-container-low rounded-lg px-space-md py-2.5">
@@ -49,12 +98,15 @@ export function PokeFilters() {
             <select
               className="bg-transparent font-label-lg text-label-lg text-on-surface focus:outline-none cursor-pointer pr-space-sm"
               id="gen-filter"
+              value={filters.generation}
+              onChange={(event) => onFilterChange('generation', event.target.value)}
             >
               <option value="all">Todas as Gerações</option>
-              <option value="1">Geração I (Kanto)</option>
-              <option value="2">Geração II (Johto)</option>
-              <option value="3">Geração III (Hoenn)</option>
-              <option value="4">Geração IV (Sinnoh)</option>
+              {generations.map((generation) => (
+                <option key={generation.name} value={generation.name}>
+                  {generation.name}
+                </option>
+              ))}
             </select>
           </div>
           <div className="relative flex items-center bg-surface-container-low rounded-lg px-space-md py-2.5">
@@ -74,6 +126,11 @@ export function PokeFilters() {
             className="font-label-lg text-label-lg text-primary hover:text-on-primary hover:bg-primary px-space-md py-2.5 rounded-lg transition-colors cursor-pointer"
             id="clear-filters"
             type="button"
+            onClick={() => {
+              onFilterChange('search', '');
+              onFilterChange('type', 'all');
+              onFilterChange('generation', 'all');
+            }}
           >
             Limpar filtros
           </button>
@@ -88,44 +145,21 @@ export function PokeFilters() {
           className="quick-type-btn px-3 py-1 rounded-full font-label-sm text-label-sm bg-primary text-on-primary transition-colors cursor-pointer"
           data-quick-type="all"
           type="button"
+          onClick={() => onFilterChange('type', 'all')}
         >
           Todos
         </button>
-        <button
-          className="quick-type-btn px-3 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer"
-          data-quick-type="Planta"
-          type="button"
-        >
-          Planta
-        </button>
-        <button
-          className="quick-type-btn px-3 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer"
-          data-quick-type="Fogo"
-          type="button"
-        >
-          Fogo
-        </button>
-        <button
-          className="quick-type-btn px-3 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer"
-          data-quick-type="Água"
-          type="button"
-        >
-          Água
-        </button>
-        <button
-          className="quick-type-btn px-3 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer"
-          data-quick-type="Elétrico"
-          type="button"
-        >
-          Elétrico
-        </button>
-        <button
-          className="quick-type-btn px-3 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer"
-          data-quick-type="Psíquico"
-          type="button"
-        >
-          Psíquico
-        </button>
+        {types.map((type) => (
+          <button
+            key={type.name}
+            className="quick-type-btn px-3 py-1 rounded-full font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer"
+            data-quick-type={type.name}
+            type="button"
+            onClick={() => onFilterChange('type', type.name)}
+          >
+            {pokemonTypeTranslations[type.name]}
+          </button>
+        ))}
       </div>
     </section>
   );
