@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface PokemonDetailErrorProps {
   title?: string;
   message?: string;
