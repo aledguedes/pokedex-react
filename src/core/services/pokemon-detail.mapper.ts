@@ -3,13 +3,13 @@ import type {
   PokemonEvolution,
   PokemonSpecies,
   TypeDetails,
-} from '../core/types/pokemon.types';
+} from '../types/pokemon.types';
 
 import type {
   PokemonDetail,
   EvolutionStage,
   TypeEffectiveness,
-} from '../core/types/pokemonDetail.types';
+} from '../types/pokemonDetail.types';
 
 type PokemonMapperData = {
   pokemon: Pokemon;
