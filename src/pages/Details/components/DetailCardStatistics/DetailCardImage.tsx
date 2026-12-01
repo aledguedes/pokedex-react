@@ -30,7 +30,8 @@ export function DetailCardStatistics({ pokemon }: DetailCardImageProps) {
           </div>
 
           <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight mt-1">
-            {pokemon.identification.name}
+            {pokemon.identification.name.charAt(0).toUpperCase() +
+              pokemon.identification.name.slice(1)}
           </h1>
         </div>
 

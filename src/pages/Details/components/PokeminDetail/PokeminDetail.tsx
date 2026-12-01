@@ -12,7 +12,7 @@ export function PokemonDetail({ pokemon }: PokemonDetailProps) {
   return (
     <div className="w-full pt-16 bg-surface min-h-screen">
       <div className="flex flex-col w-full">
-        <div className="w-full max-w-7xl mx-auto px-margin py-space-md">
+        <div className="w-full mx-auto px-margin">
           <DetailHeader />
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">

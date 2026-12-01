@@ -1,4 +1,5 @@
 import type { PokemonDetail as PokemonDetailType } from '../../../../core/types/pokemonDetail.types';
+import { pokemonTypeTranslations } from '../../../../core/util/pokemon-translations';
 
 type PokemonEvolutionProps = {
   pokemon: PokemonDetailType;
@@ -106,7 +107,7 @@ export function PokemonEvolution({ pokemon }: PokemonEvolutionProps) {
                         ${isCurrent ? 'text-primary' : 'text-on-surface'}
                       `}
                     >
-                      {stage.name}
+                      {stage.name.charAt(0).toUpperCase() + stage.name.slice(1)}
                     </span>
 
                     <div className="flex flex-wrap justify-center gap-1 mt-1.5">
@@ -115,7 +116,7 @@ export function PokemonEvolution({ pokemon }: PokemonEvolutionProps) {
                           key={type}
                           className="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[11px] uppercase"
                         >
-                          {type}
+                          {pokemonTypeTranslations[type]}
                         </span>
                       ))}
                     </div>
@@ -187,7 +188,7 @@ export function PokemonEvolution({ pokemon }: PokemonEvolutionProps) {
                       }
                     `}
                   >
-                    <span className="font-semibold">{weakness.name}</span>
+                    <span className="font-semibold">{pokemonTypeTranslations[weakness.name]}</span>
 
                     <span className="font-mono-stat font-bold text-[12px]">
                       {formatMultiplier(weakness.multiplier)}
@@ -213,9 +214,9 @@ export function PokemonEvolution({ pokemon }: PokemonEvolutionProps) {
               {resistances.map((resistance) => (
                 <div
                   key={resistance.name}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm"
+                  className="flex items-center text-capitalize gap-1.5 px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm"
                 >
-                  <span>{resistance.name}</span>
+                  <span>{pokemonTypeTranslations[resistance.name]}</span>
 
                   <span className="font-mono-stat font-bold text-[12px]">
                     {formatMultiplier(resistance.multiplier)}
@@ -228,7 +229,7 @@ export function PokemonEvolution({ pokemon }: PokemonEvolutionProps) {
                   key={immunity}
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm"
                 >
-                  <span className="font-semibold">{immunity}</span>
+                  <span className="font-semibold">{pokemonTypeTranslations[immunity]}</span>
 
                   <span className="font-mono-stat font-bold text-[12px]">0x (Imune)</span>
                 </div>

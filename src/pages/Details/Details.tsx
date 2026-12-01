@@ -30,7 +30,6 @@ export function Component() {
         setError(null);
 
         const response = await getPokemonById(pokemonId);
-        console.log(response);
 
         if (isMounted) {
           setPokemon(response);

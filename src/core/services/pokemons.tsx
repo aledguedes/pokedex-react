@@ -1,4 +1,4 @@
-import type { IPokemonList, IType } from '../types/pokemom-list.types';
+import type { IType } from '../types/pokemom-list.types';
 import type {
   Pokemon,
   PokemonEvolution,
@@ -12,11 +12,15 @@ import { mapPokemonDetail } from './pokemon-detail.mapper';
 import type { PokemonTypeFiltered } from '../types/pokemon-types-filtered.types';
 
 // Cache das referências dos Pokémon por tipo
+// Cache das referências dos Pokémon por geração
+let cachedGenerationPokemons: { name: string; url: string }[] = [];
 let cachedTypePokemons: PokemonTypeFiltered['pokemon'] = [];
 
+const cachedGenerations = new Map<string, { name: string; url: string }[]>();
+
 // Consultar todos os pokémons
-export async function getPokemons(offset: number, limit: number): Promise<IPokemonList[]> {
-  return apiFetch<IPokemonList[]>(`/pokemon?limit=${limit}&offset=${offset}`);
+export async function getPokemons(offset: number, limit: number): Promise<IType> {
+  return apiFetch<IType>(`/pokemon?limit=${limit}&offset=${offset}`);
 }
 
 // Consultar pokémon por ID
@@ -68,6 +72,9 @@ export async function getPokemonTypeDetails(value: string | null) {
 
 //consultar types
 export async function getAllPokemonTypeDetails(value: string | null) {
+  if (cachedTypePokemons.length > 0) {
+    return cachedTypePokemons;
+  }
   const params = value !== null ? `/type/${value}` : '/type';
 
   const response = await apiFetch<PokemonTypeFiltered>(params);
@@ -106,12 +113,62 @@ export async function getPokemonGenerations() {
   return apiFetch<IType>(`/generation`);
 }
 
+// Consultar a geração e guardar as referências de Pokémon
+export async function getAllPokemonGenerationDetails(value: string) {
+  const cached = cachedGenerations.get(value);
+
+  if (cached) {
+    cachedGenerationPokemons = cached;
+    return cached;
+  }
+
+  const response = await listByUrl([{ url: value }]);
+  const pokemonSpecies = response[0].pokemon_species ?? [];
+
+  const pokemonReferences = pokemonSpecies
+    .map((species: { name: string; url: string }) => ({
+      name: species.name,
+      url: species.url.replace('/pokemon-species/', '/pokemon/'),
+    }))
+    .sort(
+      (a: { url: string }, b: { url: string }) => extractIdFromUrl(a.url) - extractIdFromUrl(b.url),
+    );
+
+  cachedGenerations.set(value, pokemonReferences);
+  cachedGenerationPokemons = pokemonReferences;
+
+  return pokemonReferences;
+}
+
+// Paginação das referências da geração
+export function getPokemonGenerationPage(page: number, limit: number) {
+  const start = (page - 1) * limit;
+
+  return {
+    results: cachedGenerationPokemons.slice(start, start + limit),
+    count: cachedGenerationPokemons.length,
+    totalPages: Math.ceil(cachedGenerationPokemons.length / limit),
+    currentPage: page,
+  };
+}
+
+// Busca os detalhes da página já cacheada, sem consultar /generation de novo
+export async function getPokemonGenerationDetailsPage(page: number, limit: number) {
+  const pagination = getPokemonGenerationPage(page, limit);
+  const details = await listByUrl(pagination.results);
+
+  return {
+    ...pagination,
+    results: details,
+  };
+}
+
 function extractIdFromUrl(url: string): number {
   const parts = url.replace(/\/+$/, '').split('/');
   return Number(parts[parts.length - 1]);
 }
 
-async function listByUrl(lista: { url: string }[]) {
+export async function listByUrl(lista: { url: string }[]) {
   return Promise.all(
     lista.map((pokemon) =>
       fetch(pokemon.url).then((response) => {
@@ -125,8 +182,29 @@ async function listByUrl(lista: { url: string }[]) {
   );
 }
 
-export async function getPokemonDetails(limit: number, offset: number) {
-  const lista = await apiFetch<PokemonResponse>(`/pokemon?limit=${limit}&offset=${offset}`);
+export async function getPokemonDetails(
+  limit: number,
+  offset: number,
+  key: string | null,
+  value: string | null,
+  signal?: AbortSignal,
+) {
+  const params =
+    key === 'search' ? `/pokemon/${value}` : `/pokemon?limit=${limit}&offset=${offset}`;
+  const lista = await apiFetch<PokemonResponse>(params, {
+    signal,
+  });
+
+  if (key === 'search' && value) {
+    const pokemon = await apiFetch<Pokemon>(`/pokemon/${value}`, { signal });
+
+    return {
+      count: 1,
+      next: null,
+      previous: null,
+      results: [pokemon],
+    };
+  }
 
   const detalhes = await listByUrl(lista.results);
 

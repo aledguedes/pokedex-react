@@ -21,7 +21,6 @@ export function setTypesFilteredSaved(data: ITypeFilteredCache, k: string) {
       [data.currentPage]: data,
     },
   };
-  console.log(cachedTypePokemons);
 }
 
 export function getTypesFilteredSaved(key: string, page = 1) {

@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Cards } from '../../components/Cards/Cards';
 import { HomeHeader } from '../../components/HomeHeader/HomeHeader';
 import { PokeFilters } from '../../components/PokeFilters/PokeFilters';
 
 import {
+  getAllPokemonGenerationDetails,
   getAllPokemonTypeDetails,
   getPokemonDetails,
+  getPokemonGenerationDetailsPage,
   getPokemonTypeDetailsPage,
 } from '../../core/services/pokemons';
 
@@ -18,6 +20,10 @@ import {
   getTypesFilteredSaved,
   setTypesFilteredSaved,
 } from '../../core/services/types-filtered-saved';
+import {
+  getGenerationFilteredSaved,
+  setGenerationFilteredSaved,
+} from '../../core/services/generation-filtered-saved';
 
 export function Component() {
   const [pokemons, setPokemons] = useState<PokemonSummary[]>([]);
@@ -29,6 +35,9 @@ export function Component() {
   const [totalPages, setTotalPages] = useState(1);
   const itemsPerPage = 20;
 
+  const searchController = useRef<AbortController | null>(null);
+  const listSource = useRef<'default' | 'type' | 'generation'>('default');
+
   // FILTROS
   const initialFilters = {
     search: '',
@@ -37,24 +46,6 @@ export function Component() {
   };
 
   const [filters, setFilters] = useState(initialFilters);
-  const [debouncedFilters, setDebouncedFilters] = useState(filters);
-
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedFilters(filters);
-    }, 300);
-
-    return () => clearTimeout(handler);
-  }, [filters]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      // Aqui você pode colocar a lógica que deve ser executada após o debounce
-      setFilters(debouncedFilters);
-    }, 500);
-
-    return () => clearTimeout(timer);
-  }, [debouncedFilters]);
 
   async function filteredTypePokemons(value: string) {
     setLoading(true);
@@ -104,7 +95,101 @@ export function Component() {
     }
   }
 
+  async function filteredGenerationPokemons(value: string) {
+    setLoading(true);
+
+    try {
+      // Busca a geração na API e salva as referências no cache
+      await getAllPokemonGenerationDetails(value);
+
+      const cached = getGenerationFilteredSaved(value);
+      if (cached) {
+        setPokemons(cached.results);
+        setCurrentPage(1);
+        setTotalPages(cached.totalPages);
+        return;
+      }
+
+      // Busca os detalhes da primeira página, sem consultar /generation de novo
+      const result = await getPokemonGenerationDetailsPage(1, itemsPerPage);
+      const summary = summaryPokemonList(result.results);
+      const toFiltered: {
+        count: number;
+        next: string | null;
+        previous: number | null;
+        results: PokemonSummary[];
+        totalPages: number;
+        currentPage: number;
+      } = {
+        ...result,
+        results: summary,
+        next: null,
+        previous: null,
+        count: result.count,
+        totalPages: result.totalPages,
+        currentPage: result.currentPage,
+      };
+
+      setPokemons(summary);
+      setGenerationFilteredSaved(toFiltered, value);
+
+      setCurrentPage(1);
+      setTotalPages(result.totalPages);
+    } catch {
+      setError('Não foi possível carregar os Pokémon.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleGenerationPageChange(page: number) {
+    setLoading(true);
+
+    try {
+      const cached = getGenerationFilteredSaved(filters.generation, page);
+      if (cached) {
+        setPokemons(cached.results);
+        setCurrentPage(page);
+        setTotalPages(cached.totalPages);
+        return;
+      }
+
+      // Não consulta novamente o endpoint /generation
+      const result = await getPokemonGenerationDetailsPage(page, itemsPerPage);
+      const summary = summaryPokemonList(result.results);
+      const toFiltered: {
+        count: number;
+        next: string | null;
+        previous: number | null;
+        results: PokemonSummary[];
+        totalPages: number;
+        currentPage: number;
+      } = {
+        ...result,
+        results: summary,
+        next: null,
+        previous: null,
+        count: result.count,
+        totalPages: result.totalPages,
+        currentPage: page,
+      };
+
+      setPokemons(summary);
+      setGenerationFilteredSaved(toFiltered, filters.generation);
+      setCurrentPage(page);
+    } catch {
+      setError('Não foi possível carregar os Pokémon.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function handlePageChange(page: number) {
+    if (listSource.current === 'generation') {
+      await handleGenerationPageChange(page);
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -140,23 +225,38 @@ export function Component() {
     }
   }
 
-  const handleFilterChange = (key: string, value: string) => {
+  const handleFilterChange = async (key: string, value: string) => {
     switch (key) {
       case 'type':
         setFilters((prev) => ({ ...prev, type: value }));
+        listSource.current = value === 'all' ? 'default' : 'type';
 
-        if (value !== 'all') {
+        if (value === 'all') {
+          listPokemons(key, null);
+        } else {
           filteredTypePokemons(value);
         }
 
         break;
 
-      case 'generation':
+      case 'generation': {
         setFilters((prev) => ({ ...prev, generation: value }));
+        listSource.current = value === 'all' ? 'default' : 'generation';
+
+        if (value === 'all') {
+          listPokemons(key, null);
+        } else {
+          filteredGenerationPokemons(value);
+        }
         break;
+      }
 
       case 'search':
+        listSource.current = 'default';
         setFilters((prev) => ({ ...prev, search: value }));
+        searchController.current?.abort();
+        searchController.current = new AbortController();
+        listPokemons(key, value.trim(), searchController.current.signal);
         break;
 
       default:
@@ -226,8 +326,31 @@ export function Component() {
     }
   };
 
+  async function listPokemons(key: string | null, value: string | null, signal?: AbortSignal) {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await getPokemonDetails(itemsPerPage, 0, key, value, signal);
+
+      if (signal?.aborted) return;
+
+      setPokemons(summaryPokemonList(response.results));
+      setTotalPages(Math.ceil(response.count / itemsPerPage));
+      setCurrentPage(1);
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        return;
+      }
+      setError('Não foi possível carregar os Pokémon.');
+    } finally {
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
+    }
+  }
+
   function summaryPokemonList(data: Pokemon[]): PokemonSummary[] {
-    return data.map((pokemon) => ({
+    const list = data.map((pokemon) => ({
       id: pokemon.id.toString(),
       name: pokemon.name,
       image: pokemon.sprites.front_default ?? '',
@@ -236,33 +359,17 @@ export function Component() {
         color: switchColor(item.type.name),
       })),
     }));
+    return list;
   }
 
   useEffect(() => {
     const controller = new AbortController();
 
-    async function listPokemons() {
-      try {
-        setLoading(true);
-        const response = await getPokemonDetails(20, 1);
-        setPokemons(summaryPokemonList(response.results));
-        setTotalPages(Math.ceil(response.count / itemsPerPage));
-        setCurrentPage(1);
-      } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') {
-          return;
-        }
-        setError('Não foi possível carregar os Pokémon.');
-      } finally {
-        if (!controller.signal.aborted) {
-          setTimeout(() => {
-            setLoading(false);
-          }, 500);
-        }
-      }
-    }
-    listPokemons();
-    return () => controller.abort();
+    listPokemons(null, null, controller.signal);
+
+    return () => {
+      controller.abort();
+    };
   }, []);
 
   return (
@@ -283,7 +390,7 @@ export function Component() {
       ) : error ? (
         <p>{error}</p>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {pokemons.map((pokemon) => (
             <Cards key={pokemon.id} pokemon={pokemon} />
           ))}
