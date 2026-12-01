@@ -12,10 +12,10 @@ export function PokemonDetail({ pokemon }: PokemonDetailProps) {
   return (
     <div className="w-full pt-16 bg-surface min-h-screen">
       <div className="flex flex-col w-full">
-        <div className="w-full mx-auto px-margin">
+        <div className="w-full mx-auto">
           <DetailHeader />
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-stretch">
           <div className="lg:col-span-5 flex flex-col gap-space-md">
             <DetailCardImage pokemon={pokemon} />
           </div>

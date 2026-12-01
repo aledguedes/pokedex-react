@@ -37,7 +37,19 @@ function mapIdentification(
     generation: species.generation.name,
 
     stage: '',
+
+    description: mapDescription(species),
   };
+}
+
+function mapDescription(species: PokemonSpecies): string {
+  const entries = species.flavor_text_entries;
+  const findEntry = (language: string) =>
+    entries.filter((entry) => entry.language.name === language).at(-1);
+
+  const entry = findEntry('pt-br') ?? findEntry('en');
+
+  return entry ? entry.flavor_text.replace(/\s+/g, ' ').trim() : '';
 }
 
 function mapStatistics(pokemon: Pokemon): PokemonDetail['statistics'] {

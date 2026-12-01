@@ -6,6 +6,7 @@ export interface PokemonDetail {
     pokedexNumber: number;
     generation: string;
     stage: string;
+    description: string;
   };
 
   statistics: {

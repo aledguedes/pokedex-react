@@ -1,11 +1,47 @@
-import { NavLink } from 'react-router';
+import { useState } from 'react';
+import { NavLink, useMatch } from 'react-router';
 
 export function Header() {
+  const currentPath = window.location.pathname;
+  console.log(currentPath);
+  const detailsMatch = useMatch('/pokemon/:id');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const dataButton = [
     { id: 1, label: 'Home', path: '/', end: true },
-    { id: 2, label: 'Favoritos', path: '/favorites' },
-    { id: 3, label: 'Sobre', path: '/about' },
+    { id: 2, label: 'Detalhes', path: '/pokemon/:id', disabled: true },
+    { id: 3, label: 'Favoritos', path: '/favorites' },
+    { id: 4, label: 'Sobre', path: '/about' },
   ];
+
+  const navItemClassName = (isActive: boolean) =>
+    `transition-colors font-bold rounded-lg px-3 py-1.5 ${
+      isActive
+        ? 'bg-primary-container text-on-primary-container'
+        : 'text-on-surface-variant hover:text-on-surface'
+    }`;
+
+  const renderNavItems = (onNavigate?: () => void) =>
+    dataButton.map((button) =>
+      button.disabled ? (
+        <span
+          key={button.id}
+          aria-disabled="true"
+          aria-current={detailsMatch ? 'page' : undefined}
+          className={`${navItemClassName(Boolean(detailsMatch))} cursor-not-allowed opacity-50`}
+        >
+          {button.label}
+        </span>
+      ) : (
+        <NavLink
+          key={button.id}
+          to={button.path}
+          onClick={onNavigate}
+          className={({ isActive }) => navItemClassName(isActive)}
+        >
+          {button.label}
+        </NavLink>
+      ),
+    );
 
   return (
     <header className="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
@@ -21,30 +57,28 @@ export function Header() {
           </span>
         </div>
 
-        <nav className="hidden md:flex items-center gap-space-lg">
-          {dataButton.map((button) => (
-            <NavLink
-              key={button.id}
-              to={button.path}
-              className={({ isActive }) =>
-                `transition-colors font-bold rounded-lg px-3 py-1.5 ${
-                  isActive
-                    ? 'bg-primary-container text-on-primary-container'
-                    : 'text-on-surface-variant hover:text-on-surface'
-                }`
-              }
-            >
-              {button.label}
-            </NavLink>
-          ))}
-        </nav>
+        <nav className="hidden md:flex items-center gap-space-lg">{renderNavItems()}</nav>
 
-        <div className="flex items-center">
-          <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-on-primary text-[18px]">person</span>
-          </div>
-        </div>
+        <button
+          type="button"
+          className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg text-on-surface-variant hover:text-on-surface"
+          aria-label={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-nav"
+          onClick={() => setIsMenuOpen((open) => !open)}
+        >
+          <span className="material-symbols-outlined">{isMenuOpen ? 'close' : 'menu'}</span>
+        </button>
       </div>
+
+      {isMenuOpen && (
+        <nav
+          id="mobile-nav"
+          className="md:hidden absolute top-full left-0 w-full bg-surface/95 backdrop-blur-xl shadow-md flex flex-col gap-space-sm p-space-md"
+        >
+          {renderNavItems(() => setIsMenuOpen(false))}
+        </nav>
+      )}
     </header>
   );
 }

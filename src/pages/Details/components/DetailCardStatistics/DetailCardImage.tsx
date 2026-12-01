@@ -15,10 +15,10 @@ export function DetailCardStatistics({ pokemon }: DetailCardImageProps) {
   const bstPercentage = Math.min((totalStats / maxBST) * 100, 100);
 
   return (
-    <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+    <div className="flex-1 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
       {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-md">
-        <div>
+        <div className="flex flex-row sm:flex-col gap-2">
           <div className="flex items-center gap-2">
             <span className="font-mono-id text-mono-id text-primary font-bold">
               • #{String(pokemon.identification.pokedexNumber).padStart(3, '0')}
@@ -82,7 +82,7 @@ export function DetailCardStatistics({ pokemon }: DetailCardImageProps) {
       <div className="border-t border-outline-variant/30" />
 
       {/* Estatísticas */}
-      <div className="flex flex-col gap-space-md">
+      <div className="flex-1 flex flex-col gap-space-md">
         <div className="flex items-center justify-between pb-space-xs">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-primary text-[22px]">bar_chart</span>
@@ -92,19 +92,19 @@ export function DetailCardStatistics({ pokemon }: DetailCardImageProps) {
             </h2>
           </div>
 
-          <span className="font-body-sm text-body-sm text-on-surface-variant">
+          {/* <span className="font-body-sm text-body-sm text-on-surface-variant">
             Máximo Base: 255
-          </span>
+          </span> */}
         </div>
 
-        <div className="grid grid-cols-12 items-center gap-2">
+        <div className="flex-1 grid grid-cols-12 content-center items-center gap-x-2 gap-y-space-sm">
           {pokemon.statistics.map((item) => (
             <PokemonStatisticsCard key={item.name} statistics={item} />
           ))}
         </div>
 
         {/* Total e classificação */}
-        <div className="mt-space-xs pt-space-md bg-surface-container-low rounded-lg p-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+        <div className="mt-auto pt-space-md bg-surface-container-low rounded-lg p-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm">
           <div className="flex items-center gap-space-sm">
             <span className="font-headline-sm text-headline-sm text-on-surface">Total:</span>
 

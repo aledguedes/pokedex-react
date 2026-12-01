@@ -42,7 +42,7 @@ export function PokemonEvolution({ pokemon }: PokemonEvolutionProps) {
     >
       {/* Cadeia evolutiva */}
       <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md flex-1 min-w-0">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-primary text-[22px]">account_tree</span>
 

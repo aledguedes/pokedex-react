@@ -8,7 +8,7 @@ export function DetailCardImage({ pokemon }: DetailCardImageProps) {
   const { identification } = pokemon;
 
   return (
-    <div className="relative bg-surface-container-lowest rounded-xl p-space-lg shadow-sm overflow-hidden flex flex-col items-center">
+    <div className="relative flex-1 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm overflow-hidden flex flex-col items-center justify-between">
       <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-primary-fixed opacity-40 blur-3xl pointer-events-none"></div>
 
       <div className="absolute -bottom-20 -right-20 w-72 h-72 rounded-full bg-secondary-fixed opacity-30 blur-2xl pointer-events-none"></div>
@@ -27,8 +27,8 @@ export function DetailCardImage({ pokemon }: DetailCardImageProps) {
         />
       </div>
 
-      <div className="relative z-10 flex items-center justify-center gap-space-sm mt-space-xs">
-        {/* Os tipos serão adicionados à interface PokemonDetail */}
+      <div className="relative z-10 w-full min-h-[4.5rem] flex items-start justify-center mt-space-xs text-center font-body-sm text-body-sm text-on-surface-variant">
+        {identification.description || 'Sem descrição disponível.'}
       </div>
     </div>
   );
