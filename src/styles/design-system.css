@@ -1,46 +1,46 @@
 @theme {
-  /* Cores principais */
-  --color-primary: #b22200;
-  --color-primary-container: #dd3107;
+  /* Cores principais (baseadas no logo Pokédex-React: azul React + azul royal) */
+  --color-primary: #0284c7;
+  --color-primary-container: #0ea5e9;
   --color-on-primary: #ffffff;
-  --color-on-primary-container: #fffbff;
+  --color-on-primary-container: #f0f9ff;
 
   --color-secondary: #0058be;
   --color-secondary-container: #2170e4;
   --color-on-secondary: #ffffff;
   --color-on-secondary-container: #fefcff;
 
-  --color-tertiary: #005ab6;
-  --color-tertiary-container: #0072e4;
+  --color-tertiary: #0369a1;
+  --color-tertiary-container: #38bdf8;
   --color-on-tertiary: #ffffff;
-  --color-on-tertiary-container: #fefcff;
+  --color-on-tertiary-container: #082f49;
 
-  /* Superfícies */
+  /* Superfícies (tema claro padrão com tons de gelo e slate do logo) */
   --color-background: #f7f9fb;
   --color-surface: #f7f9fb;
   --color-surface-bright: #f7f9fb;
-  --color-surface-dim: #d8dadc;
-  --color-surface-variant: #e0e3e5;
-  --color-surface-tint: #b72300;
+  --color-surface-dim: #dce4ec;
+  --color-surface-variant: #e2e8f0;
+  --color-surface-tint: #0284c7;
 
   --color-surface-container-lowest: #ffffff;
   --color-surface-container-low: #f2f4f6;
   --color-surface-container: #eceef0;
-  --color-surface-container-high: #e6e8ea;
-  --color-surface-container-highest: #e0e3e5;
+  --color-surface-container-high: #e2e8f0;
+  --color-surface-container-highest: #cbd5e1;
 
-  /* Textos */
-  --color-on-background: #191c1e;
-  --color-on-surface: #191c1e;
-  --color-on-surface-variant: #5c4039;
+  /* Textos (alinhados ao slate escuro #1e293b do contorno e tipografia do logo) */
+  --color-on-background: #1e293b;
+  --color-on-surface: #1e293b;
+  --color-on-surface-variant: #475569;
 
-  --color-inverse-surface: #2d3133;
-  --color-inverse-on-surface: #eff1f3;
-  --color-inverse-primary: #ffb4a4;
+  --color-inverse-surface: #1e293b;
+  --color-inverse-on-surface: #f1f5f9;
+  --color-inverse-primary: #7dd3fc;
 
   /* Bordas */
-  --color-outline: #916f68;
-  --color-outline-variant: #e6bdb5;
+  --color-outline: #64748b;
+  --color-outline-variant: #cbd5e1;
 
   /* Estados */
   --color-error: #ba1a1a;
@@ -49,20 +49,20 @@
   --color-on-error-container: #93000a;
 
   /* Cores fixas */
-  --color-primary-fixed: #ffdad3;
-  --color-primary-fixed-dim: #ffb4a4;
-  --color-on-primary-fixed: #3d0600;
-  --color-on-primary-fixed-variant: #8c1800;
+  --color-primary-fixed: #e0f2fe;
+  --color-primary-fixed-dim: #7dd3fc;
+  --color-on-primary-fixed: #0c4a6e;
+  --color-on-primary-fixed-variant: #0369a1;
 
   --color-secondary-fixed: #d8e2ff;
   --color-secondary-fixed-dim: #adc6ff;
   --color-on-secondary-fixed: #001a42;
   --color-on-secondary-fixed-variant: #004395;
 
-  --color-tertiary-fixed: #d7e3ff;
-  --color-tertiary-fixed-dim: #abc7ff;
-  --color-on-tertiary-fixed: #001b3f;
-  --color-on-tertiary-fixed-variant: #00458f;
+  --color-tertiary-fixed: #bae6fd;
+  --color-tertiary-fixed-dim: #38bdf8;
+  --color-on-tertiary-fixed: #082f49;
+  --color-on-tertiary-fixed-variant: #075985;
 
   /* Tipografia */
   --font-body-md: 'Plus Jakarta Sans', sans-serif;
