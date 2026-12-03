@@ -203,6 +203,8 @@ export function Component() {
             total_generations={total_generations}
             total_species={total_species}
             loading={loading}
+            selectedGeneration={selectedGeneration}
+            onSelectGeneration={setSelectedGeneration}
           />
         </div>
 

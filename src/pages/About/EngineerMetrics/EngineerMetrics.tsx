@@ -6,7 +6,7 @@ interface EngineerMetricsProps {
 
 export function EngineerMetrics({ engineeringMetrics }: EngineerMetricsProps) {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-gutter mb-space-xl">
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-space-xl">
       {engineeringMetrics.map((metric) => (
         <div
           key={metric.title}

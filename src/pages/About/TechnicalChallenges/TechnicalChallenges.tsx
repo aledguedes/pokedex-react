@@ -6,7 +6,7 @@ interface TechnicalChallengesProps {
 
 export function TechnicalChallenges({ tradeOffRows }: TechnicalChallengesProps) {
   return (
-    <div className="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm mb-space-xl">
+    <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm mb-space-xl">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
         <div>
           <span className="font-mono-id text-mono-id text-secondary uppercase">

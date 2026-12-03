@@ -161,6 +161,33 @@ export async function getPokemonGenerationDetailsPage(
   };
 }
 
+export async function getPokemonDetailsBySpeciesPage(
+  speciesList: IResult[],
+  page: number,
+  limit: number,
+  signal?: AbortSignal,
+) {
+  const references = uniqueReferences(
+    speciesList.map((species) => {
+      const url = species.url.replace('/pokemon-species/', '/pokemon/');
+
+      return {
+        id: extractIdFromUrl(url),
+        name: species.name,
+        url,
+      };
+    }),
+  );
+
+  const pagination = paginateReferences(references, page, limit);
+  const details = (await listByUrl(pagination.results, signal)) as Pokemon[];
+
+  return {
+    ...pagination,
+    results: details,
+  };
+}
+
 export async function getCombinedPokemonReferences(type: string, generation: string) {
   const key = combinedKey(type, generation);
   const cached = combinedReferences.get(key);
@@ -223,10 +250,10 @@ function extractIdFromUrl(url: string): number {
   return Number(parts[parts.length - 1]);
 }
 
-export async function listByUrl(lista: { url: string }[]) {
+export async function listByUrl(lista: { url: string }[], signal?: AbortSignal) {
   return Promise.all(
     lista.map((pokemon) =>
-      fetch(pokemon.url).then((response) => {
+      fetch(pokemon.url, { signal }).then((response) => {
         if (!response.ok) {
           throw new Error('Erro ao buscar Pokémon');
         }

@@ -8,7 +8,7 @@ export function HighlightIntegration({
   apiSamplePayload,
 }: HighlightIntegrationProps) {
   return (
-    <div className="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm mb-space-xl">
+    <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm mb-space-xl">
       <div className="flex flex-col md:flex-row gap-space-xl items-center">
         <div className="w-full md:w-1/2">
           <div className="inline-flex items-center gap-space-xs font-mono-id text-mono-id text-secondary mb-space-xs">
