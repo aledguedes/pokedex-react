@@ -6,8 +6,24 @@ export interface PokemonDetail {
     pokedexNumber: number;
     generation: string;
     stage: string;
+    genus: string;
     description: string;
+    types: string[];
   };
+
+  physical: {
+    height: number;
+    weight: number;
+    baseExperience: number;
+    captureRate: number;
+  };
+
+  abilities: {
+    name: string;
+    englishName: string;
+    effect: string;
+    isHidden: boolean;
+  }[];
 
   statistics: {
     name: string;

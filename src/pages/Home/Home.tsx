@@ -5,8 +5,8 @@ import { HomeHeader } from '../../components/HomeHeader/HomeHeader';
 import { PokeFilters } from '../../components/PokeFilters/PokeFilters';
 
 import {
-  getAllPokemonGenerationDetails,
-  getAllPokemonTypeDetails,
+  combinedKey,
+  getCombinedPokemonDetailsPage,
   getPokemonDetails,
   getPokemonGenerationDetailsPage,
   getPokemonTypeDetailsPage,
@@ -24,6 +24,10 @@ import {
   getGenerationFilteredSaved,
   setGenerationFilteredSaved,
 } from '../../core/services/generation-filtered-saved';
+import {
+  getCombinedFilteredSaved,
+  setCombinedFilteredSaved,
+} from '../../core/services/combined-filtered-saved';
 
 export function Component() {
   const [pokemons, setPokemons] = useState<PokemonSummary[]>([]);
@@ -36,7 +40,8 @@ export function Component() {
   const itemsPerPage = 20;
 
   const searchController = useRef<AbortController | null>(null);
-  const listSource = useRef<'default' | 'type' | 'generation'>('default');
+  const listSource = useRef<'default' | 'type' | 'generation' | 'combined' | 'search'>('default');
+  const requestId = useRef(0);
 
   // FILTROS
   const initialFilters = {
@@ -46,11 +51,24 @@ export function Component() {
   };
 
   const [filters, setFilters] = useState(initialFilters);
+  const filtersRef = useRef(initialFilters);
+
+  function startRequest() {
+    requestId.current += 1;
+    return requestId.current;
+  }
+
+  function isCurrentRequest(id: number) {
+    return requestId.current === id;
+  }
 
   async function filteredTypePokemons(value: string) {
+    const id = startRequest();
     setLoading(true);
 
     const cached = await getTypesFilteredSaved(value);
+    if (!isCurrentRequest(id)) return;
+
     if (cached) {
       setPokemons(cached.results);
       setCurrentPage(1);
@@ -60,11 +78,8 @@ export function Component() {
     }
 
     try {
-      // Busca o tipo na API e salva as referências no cache
-      await getAllPokemonTypeDetails(value);
-
-      // Busca os detalhes da primeira página
-      const result = await getPokemonTypeDetailsPage(1, itemsPerPage);
+      const result = await getPokemonTypeDetailsPage(value, 1, itemsPerPage);
+      if (!isCurrentRequest(id)) return;
       const summary = summaryPokemonList(result.results);
       const toFiltered: {
         count: number;
@@ -89,20 +104,64 @@ export function Component() {
       setCurrentPage(1);
       setTotalPages(result.totalPages);
     } catch {
+      if (!isCurrentRequest(id)) return;
       setError('Não foi possível carregar os Pokémon.');
     } finally {
+      if (isCurrentRequest(id)) setLoading(false);
+    }
+  }
+
+  async function filteredCombinedPokemons(type: string, generation: string) {
+    const id = startRequest();
+    const key = combinedKey(type, generation);
+    setLoading(true);
+    setError(null);
+
+    const cached = getCombinedFilteredSaved(key);
+    if (!isCurrentRequest(id)) return;
+
+    if (cached) {
+      setPokemons(cached.results);
+      setCurrentPage(1);
+      setTotalPages(cached.totalPages);
       setLoading(false);
+      return;
+    }
+
+    try {
+      const result = await getCombinedPokemonDetailsPage(type, generation, 1, itemsPerPage);
+      if (!isCurrentRequest(id)) return;
+
+      const summary = summaryPokemonList(result.results);
+      setPokemons(summary);
+      setCombinedFilteredSaved(
+        {
+          ...result,
+          results: summary,
+          next: null,
+          previous: null,
+          currentPage: result.currentPage,
+        },
+        key,
+      );
+      setCurrentPage(1);
+      setTotalPages(result.totalPages);
+    } catch {
+      if (!isCurrentRequest(id)) return;
+      setError('Não foi possível carregar os Pokémon.');
+    } finally {
+      if (isCurrentRequest(id)) setLoading(false);
     }
   }
 
   async function filteredGenerationPokemons(value: string) {
+    const id = startRequest();
     setLoading(true);
 
     try {
-      // Busca a geração na API e salva as referências no cache
-      await getAllPokemonGenerationDetails(value);
-
       const cached = getGenerationFilteredSaved(value);
+      if (!isCurrentRequest(id)) return;
+
       if (cached) {
         setPokemons(cached.results);
         setCurrentPage(1);
@@ -110,8 +169,8 @@ export function Component() {
         return;
       }
 
-      // Busca os detalhes da primeira página, sem consultar /generation de novo
-      const result = await getPokemonGenerationDetailsPage(1, itemsPerPage);
+      const result = await getPokemonGenerationDetailsPage(value, 1, itemsPerPage);
+      if (!isCurrentRequest(id)) return;
       const summary = summaryPokemonList(result.results);
       const toFiltered: {
         count: number;
@@ -136,17 +195,23 @@ export function Component() {
       setCurrentPage(1);
       setTotalPages(result.totalPages);
     } catch {
+      if (!isCurrentRequest(id)) return;
       setError('Não foi possível carregar os Pokémon.');
     } finally {
-      setLoading(false);
+      if (isCurrentRequest(id)) setLoading(false);
     }
   }
 
-  async function handleGenerationPageChange(page: number) {
+  async function handleCombinedPageChange(page: number) {
+    const { type, generation } = filtersRef.current;
+    const key = combinedKey(type, generation);
+    const id = startRequest();
     setLoading(true);
 
     try {
-      const cached = getGenerationFilteredSaved(filters.generation, page);
+      const cached = getCombinedFilteredSaved(key, page);
+      if (!isCurrentRequest(id)) return;
+
       if (cached) {
         setPokemons(cached.results);
         setCurrentPage(page);
@@ -154,8 +219,50 @@ export function Component() {
         return;
       }
 
-      // Não consulta novamente o endpoint /generation
-      const result = await getPokemonGenerationDetailsPage(page, itemsPerPage);
+      const result = await getCombinedPokemonDetailsPage(type, generation, page, itemsPerPage);
+      if (!isCurrentRequest(id)) return;
+
+      const summary = summaryPokemonList(result.results);
+      setPokemons(summary);
+      setCombinedFilteredSaved(
+        {
+          ...result,
+          results: summary,
+          next: null,
+          previous: null,
+          count: result.count,
+          totalPages: result.totalPages,
+          currentPage: page,
+        },
+        key,
+      );
+      setCurrentPage(page);
+    } catch {
+      if (!isCurrentRequest(id)) return;
+      setError('Não foi possível carregar os Pokémon.');
+    } finally {
+      if (isCurrentRequest(id)) setLoading(false);
+    }
+  }
+
+  async function handleGenerationPageChange(page: number) {
+    const generation = filtersRef.current.generation;
+    const id = startRequest();
+    setLoading(true);
+
+    try {
+      const cached = getGenerationFilteredSaved(generation, page);
+      if (!isCurrentRequest(id)) return;
+
+      if (cached) {
+        setPokemons(cached.results);
+        setCurrentPage(page);
+        setTotalPages(cached.totalPages);
+        return;
+      }
+
+      const result = await getPokemonGenerationDetailsPage(generation, page, itemsPerPage);
+      if (!isCurrentRequest(id)) return;
       const summary = summaryPokemonList(result.results);
       const toFiltered: {
         count: number;
@@ -175,26 +282,60 @@ export function Component() {
       };
 
       setPokemons(summary);
-      setGenerationFilteredSaved(toFiltered, filters.generation);
+      setGenerationFilteredSaved(toFiltered, generation);
       setCurrentPage(page);
     } catch {
+      if (!isCurrentRequest(id)) return;
       setError('Não foi possível carregar os Pokémon.');
     } finally {
-      setLoading(false);
+      if (isCurrentRequest(id)) setLoading(false);
+    }
+  }
+
+  async function handleDefaultPageChange(page: number) {
+    const id = startRequest();
+    setLoading(true);
+
+    try {
+      const response = await getPokemonDetails(itemsPerPage, (page - 1) * itemsPerPage, null, null);
+      if (!isCurrentRequest(id)) return;
+
+      setPokemons(summaryPokemonList(response.results));
+      setCurrentPage(page);
+      setTotalPages(Math.ceil(response.count / itemsPerPage));
+    } catch {
+      if (!isCurrentRequest(id)) return;
+      setError('Não foi possível carregar os Pokémon.');
+    } finally {
+      if (isCurrentRequest(id)) setLoading(false);
     }
   }
 
   async function handlePageChange(page: number) {
+    if (listSource.current === 'default') {
+      await handleDefaultPageChange(page);
+      return;
+    }
+
+    if (listSource.current === 'combined') {
+      await handleCombinedPageChange(page);
+      return;
+    }
+
     if (listSource.current === 'generation') {
       await handleGenerationPageChange(page);
       return;
     }
 
+    if (listSource.current !== 'type') return;
+
+    const type = filtersRef.current.type;
+    const id = startRequest();
     setLoading(true);
 
     try {
-      // Não consulta novamente o endpoint /type
-      const result = await getPokemonTypeDetailsPage(page, itemsPerPage);
+      const result = await getPokemonTypeDetailsPage(type, page, itemsPerPage);
+      if (!isCurrentRequest(id)) return;
 
       const summary = summaryPokemonList(result.results);
       const toFiltered: {
@@ -215,54 +356,60 @@ export function Component() {
       };
 
       setPokemons(summary);
-      setTypesFilteredSaved(toFiltered, filters.type);
+      setTypesFilteredSaved(toFiltered, type);
 
       setCurrentPage(page);
     } catch {
+      if (!isCurrentRequest(id)) return;
       setError('Não foi possível carregar os Pokémon.');
     } finally {
-      setLoading(false);
+      if (isCurrentRequest(id)) setLoading(false);
     }
   }
 
-  const handleFilterChange = async (key: string, value: string) => {
-    switch (key) {
-      case 'type':
-        setFilters((prev) => ({ ...prev, type: value }));
-        listSource.current = value === 'all' ? 'default' : 'type';
+  function applyFilters(next: typeof initialFilters) {
+    filtersRef.current = next;
+    setFilters(next);
+    searchController.current?.abort();
 
-        if (value === 'all') {
-          listPokemons(key, null);
-        } else {
-          filteredTypePokemons(value);
-        }
-
-        break;
-
-      case 'generation': {
-        setFilters((prev) => ({ ...prev, generation: value }));
-        listSource.current = value === 'all' ? 'default' : 'generation';
-
-        if (value === 'all') {
-          listPokemons(key, null);
-        } else {
-          filteredGenerationPokemons(value);
-        }
-        break;
-      }
-
-      case 'search':
-        listSource.current = 'default';
-        setFilters((prev) => ({ ...prev, search: value }));
-        searchController.current?.abort();
-        searchController.current = new AbortController();
-        listPokemons(key, value.trim(), searchController.current.signal);
-        break;
-
-      default:
-        setFilters(initialFilters);
-        break;
+    if (next.search.trim()) {
+      listSource.current = 'search';
+      searchController.current = new AbortController();
+      listPokemons('search', next.search.trim(), searchController.current.signal);
+      return;
     }
+
+    if (next.type !== 'all' && next.generation !== 'all') {
+      listSource.current = 'combined';
+      filteredCombinedPokemons(next.type, next.generation);
+      return;
+    }
+
+    if (next.type !== 'all') {
+      listSource.current = 'type';
+      filteredTypePokemons(next.type);
+      return;
+    }
+
+    if (next.generation !== 'all') {
+      listSource.current = 'generation';
+      filteredGenerationPokemons(next.generation);
+      return;
+    }
+
+    listSource.current = 'default';
+    listPokemons(null, null);
+  }
+
+  const handleFilterChange = (key: string, value: string) => {
+    if (key === 'reset') {
+      applyFilters(initialFilters);
+      return;
+    }
+
+    if ((key === 'type' || key === 'generation') && filtersRef.current.search.trim()) return;
+
+    applyFilters({ ...filtersRef.current, [key]: value });
   };
 
   const switchColor = (type: string) => {
@@ -327,12 +474,14 @@ export function Component() {
   };
 
   async function listPokemons(key: string | null, value: string | null, signal?: AbortSignal) {
+    const id = startRequest();
+
     try {
       setLoading(true);
       setError(null);
       const response = await getPokemonDetails(itemsPerPage, 0, key, value, signal);
 
-      if (signal?.aborted) return;
+      if (signal?.aborted || !isCurrentRequest(id)) return;
 
       setPokemons(summaryPokemonList(response.results));
       setTotalPages(Math.ceil(response.count / itemsPerPage));
@@ -341,9 +490,10 @@ export function Component() {
       if (error instanceof Error && error.name === 'AbortError') {
         return;
       }
+      if (!isCurrentRequest(id)) return;
       setError('Não foi possível carregar os Pokémon.');
     } finally {
-      if (!signal?.aborted) {
+      if (!signal?.aborted && isCurrentRequest(id)) {
         setLoading(false);
       }
     }

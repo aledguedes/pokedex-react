@@ -23,6 +23,14 @@ export const router = createBrowserRouter([
         path: 'pokemon/:id',
         lazy: () => import('./pages/Details/Details'),
       },
+      {
+        path: 'generation',
+        lazy: () => import('./pages/Generation/Generation'),
+      },
+      {
+        path: 'about',
+        lazy: () => import('./pages/About/About'),
+      },
     ],
   },
 ]);

@@ -21,7 +21,8 @@ export function DetailCardStatistics({ pokemon }: DetailCardImageProps) {
         <div className="flex flex-row sm:flex-col gap-2">
           <div className="flex items-center gap-2">
             <span className="font-mono-id text-mono-id text-primary font-bold">
-              • #{String(pokemon.identification.pokedexNumber).padStart(3, '0')}
+              {pokemon.identification.generation} Pokédex • #
+              {String(pokemon.identification.pokedexNumber).padStart(3, '0')}
             </span>
 
             <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">

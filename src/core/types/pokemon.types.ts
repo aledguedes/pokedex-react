@@ -308,6 +308,15 @@ export interface Ability2 {
   ability: NamedAPIResource;
 }
 
+export interface PokemonAbilityDetails {
+  names: Name[];
+  effect_entries: {
+    effect: string;
+    short_effect: string;
+    language: NamedAPIResource;
+  }[];
+}
+
 export interface PokemonSpecies {
   id: number;
   name: string;

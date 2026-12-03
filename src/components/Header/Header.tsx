@@ -2,15 +2,14 @@ import { useState } from 'react';
 import { NavLink, useMatch } from 'react-router';
 
 export function Header() {
-  const currentPath = window.location.pathname;
-  console.log(currentPath);
   const detailsMatch = useMatch('/pokemon/:id');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const dataButton = [
     { id: 1, label: 'Home', path: '/', end: true },
     { id: 2, label: 'Detalhes', path: '/pokemon/:id', disabled: true },
     { id: 3, label: 'Favoritos', path: '/favorites' },
-    { id: 4, label: 'Sobre', path: '/about' },
+    { id: 4, label: 'Geração', path: '/generation' },
+    { id: 5, label: 'Sobre', path: '/about' },
   ];
 
   const navItemClassName = (isActive: boolean) =>

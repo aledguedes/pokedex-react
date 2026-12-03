@@ -1,9 +1,12 @@
 import { useNavigate } from 'react-router';
+import { useFavorites } from '../../core/hooks/useFavorites';
 import type { PokemonSummary } from '../../core/types/pokemon-summary.types';
 
 export function Cards({ pokemon }: { pokemon: PokemonSummary }) {
   const navigate = useNavigate();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const numericId = Number(pokemon.id);
+  const favorited = isFavorite(pokemon.id);
 
   function handleNavigate(id: number) {
     const navState = {
@@ -33,11 +36,22 @@ export function Cards({ pokemon }: { pokemon: PokemonSummary }) {
           #{String(numericId).padStart(3, '0')}
         </span>
         <button
-          aria-label={`Favoritar ${pokemon.name}`}
-          className="fav-btn text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
+          aria-label={
+            favorited ? `Remover ${pokemon.name} dos favoritos` : `Favoritar ${pokemon.name}`
+          }
+          aria-pressed={favorited}
+          className={`fav-btn transition-colors cursor-pointer ${
+            favorited ? 'text-primary' : 'text-on-surface-variant hover:text-primary'
+          }`}
           type="button"
+          onClick={() => toggleFavorite(pokemon)}
         >
-          <span className="material-symbols-outlined text-[22px]">favorite</span>
+          <span
+            className="material-symbols-outlined text-[22px]"
+            style={favorited ? { fontVariationSettings: "'FILL' 1" } : undefined}
+          >
+            favorite
+          </span>
         </button>
       </div>
 

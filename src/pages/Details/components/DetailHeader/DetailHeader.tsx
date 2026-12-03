@@ -1,5 +1,8 @@
 import { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { useFavorites } from '../../../../core/hooks/useFavorites';
+import { favoriteFromDetail } from '../../../../core/services/favorites';
+import type { PokemonDetail as PokemonDetailType } from '../../../../core/types/pokemonDetail.types';
 
 type PokemonNavData = {
   prev: number | null;
@@ -33,10 +36,16 @@ function getPokemonNav(currentId: number): PokemonNavData {
   }
 }
 
-export function DetailHeader() {
+type DetailHeaderProps = {
+  pokemon: PokemonDetailType;
+};
+
+export function DetailHeader({ pokemon }: DetailHeaderProps) {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const routeId = Number(id) > 0 ? Number(id) : 1;
+  const favorited = isFavorite(String(pokemon.identification.id));
 
   const navData = useMemo(() => getPokemonNav(routeId), [routeId]);
 
@@ -70,11 +79,22 @@ export function DetailHeader() {
         </Link>
         <div className="flex items-center gap-1.5 md:hidden">
           <button
-            className="w-9 h-9 flex items-center justify-center rounded-lg bg-primary-fixed text-primary transition-all"
-            id="mobileFavBtn"
+            className={`w-9 h-9 flex items-center justify-center rounded-lg transition-all cursor-pointer ${
+              favorited
+                ? 'bg-primary-fixed text-primary'
+                : 'bg-surface-container text-on-surface-variant'
+            }`}
+            aria-label={favorited ? 'Remover dos favoritos' : 'Favoritar'}
+            aria-pressed={favorited}
             type="button"
+            onClick={() => toggleFavorite(favoriteFromDetail(pokemon))}
           >
-            <span className="material-symbols-outlined text-[20px]">favorite</span>
+            <span
+              className="material-symbols-outlined text-[20px]"
+              style={favorited ? { fontVariationSettings: "'FILL' 1" } : undefined}
+            >
+              favorite
+            </span>
           </button>
         </div>
       </div>
@@ -125,12 +145,22 @@ export function DetailHeader() {
           <span>PokéAPI v2 Synced</span>
         </div>
         <button
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-fixed text-primary font-label-sm text-label-sm transition-transform active:scale-95 cursor-pointer"
-          id="desktopFavBtn"
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-label-sm text-label-sm transition-transform active:scale-95 cursor-pointer ${
+            favorited
+              ? 'bg-primary-fixed text-primary'
+              : 'bg-surface-container text-on-surface-variant'
+          }`}
+          aria-pressed={favorited}
           type="button"
+          onClick={() => toggleFavorite(favoriteFromDetail(pokemon))}
         >
-          <span className="material-symbols-outlined text-[18px]">favorite</span>
-          <span id="favText">Favoritado</span>
+          <span
+            className="material-symbols-outlined text-[18px]"
+            style={favorited ? { fontVariationSettings: "'FILL' 1" } : undefined}
+          >
+            favorite
+          </span>
+          <span>{favorited ? 'Favoritado' : 'Favoritar'}</span>
         </button>
       </div>
     </div>

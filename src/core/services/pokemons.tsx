@@ -1,6 +1,7 @@
-import type { IType } from '../types/pokemom-list.types';
+import type { IResult, IType } from '../types/pokemom-list.types';
 import type {
   Pokemon,
+  PokemonAbilityDetails,
   PokemonEvolution,
   PokemonResponse,
   PokemonSpecies,
@@ -11,16 +12,29 @@ import { apiFetch } from './api';
 import { mapPokemonDetail } from './pokemon-detail.mapper';
 import type { PokemonTypeFiltered } from '../types/pokemon-types-filtered.types';
 
-// Cache das referências dos Pokémon por tipo
-// Cache das referências dos Pokémon por geração
-let cachedGenerationPokemons: { name: string; url: string }[] = [];
-let cachedTypePokemons: PokemonTypeFiltered['pokemon'] = [];
+type PokemonReference = {
+  id: number;
+  name: string;
+  url: string;
+};
 
-const cachedGenerations = new Map<string, { name: string; url: string }[]>();
+const typeReferences = new Map<string, PokemonReference[]>();
+const generationReferences = new Map<string, PokemonReference[]>();
+const combinedReferences = new Map<string, PokemonReference[]>();
+let cachedCatalog: IResult[] | null = null;
 
 // Consultar todos os pokémons
 export async function getPokemons(offset: number, limit: number): Promise<IType> {
   return apiFetch<IType>(`/pokemon?limit=${limit}&offset=${offset}`);
+}
+
+export async function getPokemonCatalog() {
+  if (cachedCatalog) return cachedCatalog;
+
+  const response = await getPokemons(0, 1500);
+  cachedCatalog = response.results;
+
+  return cachedCatalog;
 }
 
 // Consultar pokémon por ID
@@ -37,6 +51,12 @@ export async function getPokemonById(id: number): Promise<PokemonDetail> {
 
     Promise.all(pokemon.types.map(({ type }) => apiFetch<TypeDetails>(`/type/${type.name}`))),
   ]);
+
+  const abilityDetails = await Promise.all(
+    pokemon.abilities.map(({ ability }) =>
+      apiFetch<PokemonAbilityDetails>(`/ability/${ability.name}`),
+    ),
+  );
 
   // Extrai os IDs de todos os Pokémon da cadeia evolutiva.
   const evolutionPokemonIds: number[] = [];
@@ -62,6 +82,7 @@ export async function getPokemonById(id: number): Promise<PokemonDetail> {
     evolutionChain,
     typesDamage,
     evolutionPokemons,
+    abilityDetails,
   });
 }
 
@@ -70,37 +91,27 @@ export async function getPokemonTypeDetails(value: string | null) {
   return apiFetch<IType>(params);
 }
 
-//consultar types
-export async function getAllPokemonTypeDetails(value: string | null) {
-  if (cachedTypePokemons.length > 0) {
-    return cachedTypePokemons;
-  }
-  const params = value !== null ? `/type/${value}` : '/type';
+export async function getAllPokemonTypeDetails(value: string) {
+  const cached = typeReferences.get(value);
+  if (cached) return cached;
 
-  const response = await apiFetch<PokemonTypeFiltered>(params);
+  const response = await apiFetch<PokemonTypeFiltered>(`/type/${value}`);
+  const references = uniqueReferences(
+    (response.pokemon ?? []).map(({ pokemon }) => ({
+      id: extractIdFromUrl(pokemon.url),
+      name: pokemon.name,
+      url: pokemon.url,
+    })),
+  );
 
-  cachedTypePokemons = response.pokemon ?? [];
-
-  return response;
+  typeReferences.set(value, references);
+  return references;
 }
 
-export function getPokemonTypePage(page: number, limit: number) {
-  const start = (page - 1) * limit;
-
-  return {
-    results: cachedTypePokemons.slice(start, start + limit),
-    count: cachedTypePokemons.length,
-    totalPages: Math.ceil(cachedTypePokemons.length / limit),
-    currentPage: page,
-  };
-}
-
-export async function getPokemonTypeDetailsPage(page: number, limit: number) {
-  const pagination = getPokemonTypePage(page, limit);
-
-  const references = pagination.results.map((item: any) => item.pokemon);
-
-  const details = await listByUrl(references);
+export async function getPokemonTypeDetailsPage(type: string, page: number, limit: number) {
+  const references = await getAllPokemonTypeDetails(type);
+  const pagination = paginateReferences(references, page, limit);
+  const details = (await listByUrl(pagination.results)) as Pokemon[];
 
   return {
     ...pagination,
@@ -113,54 +124,98 @@ export async function getPokemonGenerations() {
   return apiFetch<IType>(`/generation`);
 }
 
-// Consultar a geração e guardar as referências de Pokémon
 export async function getAllPokemonGenerationDetails(value: string) {
-  const cached = cachedGenerations.get(value);
-
-  if (cached) {
-    cachedGenerationPokemons = cached;
-    return cached;
-  }
+  const cached = generationReferences.get(value);
+  if (cached) return cached;
 
   const response = await listByUrl([{ url: value }]);
   const pokemonSpecies = response[0].pokemon_species ?? [];
+  const references = uniqueReferences(
+    pokemonSpecies.map((species: { name: string; url: string }) => {
+      const url = species.url.replace('/pokemon-species/', '/pokemon/');
 
-  const pokemonReferences = pokemonSpecies
-    .map((species: { name: string; url: string }) => ({
-      name: species.name,
-      url: species.url.replace('/pokemon-species/', '/pokemon/'),
-    }))
-    .sort(
-      (a: { url: string }, b: { url: string }) => extractIdFromUrl(a.url) - extractIdFromUrl(b.url),
-    );
+      return {
+        id: extractIdFromUrl(url),
+        name: species.name,
+        url,
+      };
+    }),
+  );
 
-  cachedGenerations.set(value, pokemonReferences);
-  cachedGenerationPokemons = pokemonReferences;
-
-  return pokemonReferences;
+  generationReferences.set(value, references);
+  return references;
 }
 
-// Paginação das referências da geração
-export function getPokemonGenerationPage(page: number, limit: number) {
-  const start = (page - 1) * limit;
-
-  return {
-    results: cachedGenerationPokemons.slice(start, start + limit),
-    count: cachedGenerationPokemons.length,
-    totalPages: Math.ceil(cachedGenerationPokemons.length / limit),
-    currentPage: page,
-  };
-}
-
-// Busca os detalhes da página já cacheada, sem consultar /generation de novo
-export async function getPokemonGenerationDetailsPage(page: number, limit: number) {
-  const pagination = getPokemonGenerationPage(page, limit);
-  const details = await listByUrl(pagination.results);
+export async function getPokemonGenerationDetailsPage(
+  generation: string,
+  page: number,
+  limit: number,
+) {
+  const references = await getAllPokemonGenerationDetails(generation);
+  const pagination = paginateReferences(references, page, limit);
+  const details = (await listByUrl(pagination.results)) as Pokemon[];
 
   return {
     ...pagination,
     results: details,
   };
+}
+
+export async function getCombinedPokemonReferences(type: string, generation: string) {
+  const key = combinedKey(type, generation);
+  const cached = combinedReferences.get(key);
+  if (cached) return cached;
+
+  const [typeList, generationList] = await Promise.all([
+    getAllPokemonTypeDetails(type),
+    getAllPokemonGenerationDetails(generation),
+  ]);
+  const generationIds = new Set(generationList.map((item) => item.id));
+  const intersection = typeList.filter((item) => generationIds.has(item.id));
+
+  combinedReferences.set(key, intersection);
+  return intersection;
+}
+
+export async function getCombinedPokemonDetailsPage(
+  type: string,
+  generation: string,
+  page: number,
+  limit: number,
+) {
+  const references = await getCombinedPokemonReferences(type, generation);
+  const pagination = paginateReferences(references, page, limit);
+  const details = (await listByUrl(pagination.results)) as Pokemon[];
+
+  return {
+    ...pagination,
+    results: details,
+  };
+}
+
+export function combinedKey(type: string, generation: string) {
+  return `${type}::${generation}`;
+}
+
+function paginateReferences(list: PokemonReference[], page: number, limit: number) {
+  const start = (page - 1) * limit;
+
+  return {
+    results: list.slice(start, start + limit),
+    count: list.length,
+    totalPages: Math.max(1, Math.ceil(list.length / limit)),
+    currentPage: page,
+  };
+}
+
+function uniqueReferences(items: PokemonReference[]) {
+  const byId = new Map<number, PokemonReference>();
+
+  items.forEach((item) => {
+    if (!byId.has(item.id)) byId.set(item.id, item);
+  });
+
+  return [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
 function extractIdFromUrl(url: string): number {
