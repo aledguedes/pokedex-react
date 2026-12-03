@@ -1,6 +1,6 @@
 export function ProcessTransparency() {
   return (
-    <div className="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm mb-space-xl">
+    <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm mb-space-xl">
       <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-lg">
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-space-xs font-mono-id text-mono-id text-primary mb-space-xs">

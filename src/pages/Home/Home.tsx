@@ -14,8 +14,9 @@ import {
 
 // import type { Pokemon } from '../../core/types/pokemon.types';
 import { CardSkeleton } from '../../components/CardSkeleton/CardSkeleton';
+import { Pagination } from '../../components/Pagination/Pagination';
 import type { PokemonSummary } from '../../core/types/pokemon-summary.types';
-import type { Pokemon } from '../../core/types/pokemon.types';
+import { summaryPokemonList } from '../../core/util/pokemon-summary';
 import {
   getTypesFilteredSaved,
   setTypesFilteredSaved,
@@ -412,67 +413,6 @@ export function Component() {
     applyFilters({ ...filtersRef.current, [key]: value });
   };
 
-  const switchColor = (type: string) => {
-    switch (type) {
-      case 'grass':
-        return 'bg-tertiary-fixed text-on-tertiary-fixed';
-
-      case 'fire':
-        return 'bg-error-fixed text-on-error-fixed';
-
-      case 'water':
-        return 'bg-primary-fixed text-on-primary-fixed';
-
-      case 'electric':
-        return 'bg-yellow-300 text-yellow-950';
-
-      case 'ice':
-        return 'bg-cyan-200 text-cyan-950';
-
-      case 'fighting':
-        return 'bg-orange-300 text-orange-950';
-
-      case 'poison':
-        return 'bg-purple-300 text-purple-950';
-
-      case 'ground':
-        return 'bg-amber-300 text-amber-950';
-
-      case 'flying':
-        return 'bg-indigo-200 text-indigo-950';
-
-      case 'psychic':
-        return 'bg-pink-300 text-pink-950';
-
-      case 'bug':
-        return 'bg-lime-300 text-lime-950';
-
-      case 'rock':
-        return 'bg-stone-300 text-stone-950';
-
-      case 'ghost':
-        return 'bg-violet-300 text-violet-950';
-
-      case 'dragon':
-        return 'bg-indigo-400 text-indigo-950';
-
-      case 'dark':
-        return 'bg-gray-700 text-gray-100';
-
-      case 'steel':
-        return 'bg-slate-300 text-slate-950';
-
-      case 'fairy':
-        return 'bg-pink-200 text-pink-950';
-
-      case 'normal':
-        return 'bg-gray-200 text-gray-800';
-
-      default:
-        return 'bg-secondary-fixed text-on-secondary-fixed';
-    }
-  };
-
   async function listPokemons(key: string | null, value: string | null, signal?: AbortSignal) {
     const id = startRequest();
 
@@ -497,19 +437,6 @@ export function Component() {
         setLoading(false);
       }
     }
-  }
-
-  function summaryPokemonList(data: Pokemon[]): PokemonSummary[] {
-    const list = data.map((pokemon) => ({
-      id: pokemon.id.toString(),
-      name: pokemon.name,
-      image: pokemon.sprites.front_default ?? '',
-      types: pokemon.types.map((item) => ({
-        ...item,
-        color: switchColor(item.type.name),
-      })),
-    }));
-    return list;
   }
 
   useEffect(() => {
@@ -546,27 +473,12 @@ export function Component() {
           ))}
         </div>
       )}
-      <div className="flex justify-center items-center gap-4 mt-6">
-        <button
-          disabled={currentPage <= 1 || loading}
-          onClick={() => handlePageChange(currentPage - 1)}
-          className="px-4 py-2 rounded bg-blue-600 text-white disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          Anterior
-        </button>
-
-        <span>
-          Página {currentPage} de {totalPages}
-        </span>
-
-        <button
-          disabled={currentPage >= totalPages || loading}
-          onClick={() => handlePageChange(currentPage + 1)}
-          className="px-4 py-2 rounded bg-blue-600 text-white disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          Próxima
-        </button>
-      </div>
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        disabled={loading}
+        onPageChange={handlePageChange}
+      />
     </>
   );
 }
