@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { NavLink, useMatch } from 'react-router';
+import logo from '../../assets/logo.png';
 
 export function Header() {
   const detailsMatch = useMatch('/pokemon/:id');
@@ -13,7 +14,7 @@ export function Header() {
   ];
 
   const navItemClassName = (isActive: boolean) =>
-    `transition-colors font-bold rounded-lg px-3 py-1.5 ${
+    `transition-colors font-bold rounded-lg px-3 py-1.5 text-[13px] ${
       isActive
         ? 'bg-primary-container text-on-primary-container'
         : 'text-on-surface-variant hover:text-on-surface'
@@ -46,14 +47,7 @@ export function Header() {
     <header className="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
       <div className="h-16 max-w-7xl mx-auto px-margin flex items-center justify-between gap-gutter">
         <div className="flex items-center gap-space-sm">
-          <img
-            alt="Pokédex Logo"
-            className="h-8 w-auto object-contain"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDvCiBVy3Lo3QpMWgaJyqg8OatTuyXNBX378y41WRfUqULnt-5ehqUVXs9Gr9CzoT5r4SVMeKyMCCvfyB2Da6nGZwjCHmlqYTB83EDT0vvv4Jw9xM9yyxgjuKSRTqpb8mnzqWF4tSdX0UF_adkUhZdFobfdd-ZlOgxbuCNYD39LlTr0QnAwX3C7Dk28BIqtiKFKNhe_sN1stk18SRqq7Ulrl82SQxlHk75MStmItb1"
-          />
-          <span className="font-headline-sm text-headline-sm text-on-surface tracking-tight">
-            Pokédex
-          </span>
+          <img alt="Pokédex Logo" className="h-16 w-auto object-contain" src={logo} />
         </div>
 
         <nav className="hidden md:flex items-center gap-space-lg">{renderNavItems()}</nav>
