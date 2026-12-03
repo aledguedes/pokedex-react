@@ -209,11 +209,8 @@ export function Component() {
         <div className="lg:col-span-9 space-y-space-md">
           <GenerationContent
             generation={generation}
-            total_generations={total_generations}
-            total_species={total_species}
-            loading={loading}
             selectedGeneration={selectedGeneration}
-            onSelectGeneration={setSelectedGeneration}
+            loading={loading}
           />
         </div>
       </div>

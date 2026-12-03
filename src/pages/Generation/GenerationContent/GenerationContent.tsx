@@ -1,4 +1,4 @@
-import type { IGenerationData } from '../Component';
+import type { IGenerationData } from '../Generation';
 
 interface GenerationContentProps {
   generation: IGenerationData[];
