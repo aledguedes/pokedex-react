@@ -117,7 +117,7 @@ export function DetailHeader({ pokemon }: DetailHeaderProps) {
           </span>
         </button>
 
-        <div className="px-3 py-1 rounded-full bg-primary text-on-primary font-mono-id text-mono-id shadow-sm">
+        <div className="px-3 py-1 rounded-full bg-primary text-on-primary font-mono-id text-mono-id shadow-sm text-center">
           {formatPokemonId(navData.current)} Atual
         </div>
 

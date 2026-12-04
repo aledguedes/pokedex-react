@@ -1,4 +1,5 @@
 import type { PokemonDetail as PokemonDetailType } from '../../../../core/types/pokemonDetail.types';
+import { getPokemonTypeBadgeClass } from '../../../../core/util/pokemon-summary';
 import { pokemonTypeTranslations } from '../../../../core/util/pokemon-translations';
 
 type DetailCardImageProps = {
@@ -35,7 +36,7 @@ export function DetailCardImage({ pokemon }: DetailCardImageProps) {
         {identification.types.map((type) => (
           <span
             key={type}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary text-on-primary font-label-sm text-label-sm tracking-wide uppercase shadow-sm"
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full font-label-sm text-label-sm tracking-wide uppercase shadow-sm ${getPokemonTypeBadgeClass(type)}`}
           >
             {pokemonTypeTranslations[type] ?? type}
           </span>

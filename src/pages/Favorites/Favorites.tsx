@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Cards } from '../../components/Cards/Cards';
 import { Pagination } from '../../components/Pagination/Pagination';
 import { useFavorites } from '../../core/hooks/useFavorites';
@@ -10,10 +10,16 @@ import {
 } from './components/FavoritesHeader/FavoritesHeader';
 import { FavoritesSidebar } from './components/FavoritesSidebar/FavoritesSidebar';
 import { FavoritesToast } from './components/FavoritesToast/FavoritesToast';
+import {
+  ClearFavorites,
+  type ConfirmDialogHandle,
+} from '../../components/ClearFavorites/ClearFavorites';
 
 const ITEMS_PER_PAGE = 20;
 
 export function Component() {
+  const dialogRef = useRef<ConfirmDialogHandle>(null);
+
   const { favorites, toggleFavorite } = useFavorites();
 
   const [search, setSearch] = useState('');
@@ -58,9 +64,11 @@ export function Component() {
 
   const handleClearAll = () => {
     if (favorites.length === 0) return;
-    const confirmed = window.confirm(
-      'Tem certeza de que deseja limpar todos os favoritos da sua lista local?',
-    );
+
+    dialogRef.current?.open();
+  };
+
+  const handleConfirm = (confirmed: boolean) => {
     if (!confirmed) return;
 
     favorites.forEach((pokemon) => {
@@ -72,65 +80,79 @@ export function Component() {
   };
 
   return (
-    <div className="w-full flex flex-col gap-space-xl">
-      <FavoritesHeader
-        totalFavorites={favorites.length}
-        search={search}
-        viewMode={viewMode}
-        onSearchChange={handleSearchChange}
-        onViewModeChange={setViewMode}
-        onClearAll={handleClearAll}
-      />
+    <>
+      <div className="w-full flex flex-col gap-space-xl">
+        <FavoritesHeader
+          totalFavorites={favorites.length}
+          search={search}
+          viewMode={viewMode}
+          onSearchChange={handleSearchChange}
+          onViewModeChange={setViewMode}
+          onClearAll={handleClearAll}
+        />
 
-      {/* Conteúdo Principal: Grade/Lista (8 colunas) + Sidebar (4 colunas) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
-        <section className="lg:col-span-8 flex flex-col gap-space-md min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-space-xs">
-            <span className="font-label-sm text-label-sm uppercase tracking-wider text-outline">
-              {viewMode === 'grid' ? 'Grade Ativa' : 'Lista Ativa'}
-            </span>
-            <span className="font-mono-stat text-mono-stat text-outline">
-              Exibindo {visible.length} de {filtered.length}{' '}
-              {filtered.length === 1 ? 'item' : 'itens'}
-            </span>
-          </div>
+        {/* Conteúdo Principal: Grade/Lista (8 colunas) + Sidebar (4 colunas) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+          <section className="lg:col-span-8 flex flex-col gap-space-md min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-space-xs">
+              <span className="font-label-sm text-label-sm uppercase tracking-wider text-outline">
+                {viewMode === 'grid' ? 'Grade Ativa' : 'Lista Ativa'}
+              </span>
+              <span className="font-mono-stat text-mono-stat text-outline">
+                Exibindo {visible.length} de {filtered.length}{' '}
+                {filtered.length === 1 ? 'item' : 'itens'}
+              </span>
+            </div>
 
-          {visible.length > 0 ? (
-            <>
-              <div
-                className={
-                  viewMode === 'grid'
-                    ? 'grid grid-cols-1 sm:grid-cols-2 gap-gutter'
-                    : 'flex flex-col gap-space-md'
-                }
-              >
-                {visible.map((pokemon) => (
-                  <Cards key={pokemon.id} pokemon={pokemon} layout={viewMode} />
-                ))}
-              </div>
+            {visible.length > 0 ? (
+              <>
+                <div
+                  className={
+                    viewMode === 'grid'
+                      ? 'grid grid-cols-2 sm:grid-cols-3 gap-4'
+                      : 'grid grid-cols-2 gap-4'
+                  }
+                >
+                  {visible.map((pokemon, index) => (
+                    <div
+                      key={pokemon.id}
+                      className={
+                        viewMode === 'list' &&
+                        visible.length % 2 !== 0 &&
+                        index === visible.length - 1
+                          ? 'col-span-2'
+                          : ''
+                      }
+                    >
+                      <Cards pokemon={pokemon} layout={viewMode} />
+                    </div>
+                  ))}
+                </div>
 
-              {totalPages > 1 && (
-                <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  ariaLabel="Paginação dos favoritos"
-                  className="mt-space-md pt-space-sm"
-                  onPageChange={setPage}
-                />
-              )}
-            </>
-          ) : (
-            <FavoritesEmptyState
-              hasFavorites={favorites.length > 0}
-              onClearSearch={() => handleSearchChange('')}
-            />
-          )}
-        </section>
+                {totalPages > 1 && (
+                  <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    ariaLabel="Paginação dos favoritos"
+                    className="mt-space-md pt-space-sm"
+                    onPageChange={setPage}
+                  />
+                )}
+              </>
+            ) : (
+              <FavoritesEmptyState
+                hasFavorites={favorites.length > 0}
+                onClearSearch={() => handleSearchChange('')}
+              />
+            )}
+          </section>
 
-        <FavoritesSidebar totalFavorites={favorites.length} typeStats={typeStats} />
+          <FavoritesSidebar totalFavorites={favorites.length} typeStats={typeStats} />
+        </div>
+
+        <FavoritesToast message={toastMessage} />
       </div>
-
-      <FavoritesToast message={toastMessage} />
-    </div>
+      <ClearFavorites ref={dialogRef} onConfirm={handleConfirm} />
+    </>
   );
 }

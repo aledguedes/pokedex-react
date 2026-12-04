@@ -1,4 +1,5 @@
 import type { PokemonDetail as PokemonDetailType } from '../../../../core/types/pokemonDetail.types';
+import { getPokemonTypeBadgeClass } from '../../../../core/util/pokemon-summary';
 import { pokemonTypeTranslations } from '../../../../core/util/pokemon-translations';
 
 type PokemonEvolutionProps = {
@@ -114,9 +115,9 @@ export function PokemonEvolution({ pokemon }: PokemonEvolutionProps) {
                       {stage.types.map((type) => (
                         <span
                           key={type}
-                          className="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[11px] uppercase"
+                          className={`px-2 py-0.5 rounded-full font-normal font-label-sm text-[10px] uppercase ${getPokemonTypeBadgeClass(type)}`}
                         >
-                          {pokemonTypeTranslations[type]}
+                          {pokemonTypeTranslations[type] ?? type}
                         </span>
                       ))}
                     </div>

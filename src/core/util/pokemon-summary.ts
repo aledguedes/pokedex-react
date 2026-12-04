@@ -3,7 +3,7 @@ import type { Pokemon } from '../types/pokemon.types';
 
 const TYPE_BADGE_CLASSES: Record<string, string> = {
   grass: 'bg-tertiary-fixed text-on-tertiary-fixed',
-  fire: 'bg-error-fixed text-on-error-fixed',
+  fire: 'bg-amber-300 text-amber-950',
   water: 'bg-primary-fixed text-on-primary-fixed',
   electric: 'bg-yellow-300 text-yellow-950',
   ice: 'bg-cyan-200 text-cyan-950',
