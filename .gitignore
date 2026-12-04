@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Markdown
+*.md
+!README.md
+
+# Docs
+.docs/

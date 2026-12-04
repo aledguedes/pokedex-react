@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router';
 import { useFavorites } from '../../core/hooks/useFavorites';
 import type { PokemonSummary } from '../../core/types/pokemon-summary.types';
+import { pokemonTypeTranslations } from '../../core/util/pokemon-translations';
 
 interface CardsProps {
   pokemon: PokemonSummary;
@@ -82,7 +83,7 @@ export function Cards({ pokemon, layout = 'grid' }: CardsProps) {
                 key={type.slot}
                 className={`px-2.5 py-0.5 rounded-full font-label-sm text-label-sm ${type.color}`}
               >
-                {type.type.name.charAt(0).toUpperCase() + type.type.name.slice(1)}
+                {pokemonTypeTranslations[type.type.name] ?? type.type.name}
               </span>
             ))}
           </div>
@@ -128,7 +129,7 @@ export function Cards({ pokemon, layout = 'grid' }: CardsProps) {
 
       <div className="bg-surface-container-low rounded-xl p-space-md mb-space-md flex items-center justify-center aspect-square overflow-hidden">
         <img
-          className="w-4/5 h-4/5 object-contain group-hover:scale-105 transition-transform duration-300"
+          className="w-3/5 h-3/5 object-contain group-hover:scale-105 transition-transform duration-300"
           alt={pokemon.name}
           src={pokemon.image}
         />
@@ -136,7 +137,7 @@ export function Cards({ pokemon, layout = 'grid' }: CardsProps) {
 
       <div className="flex flex-col gap-space-sm">
         <h2 className="font-headline-sm text-headline-sm text-on-surface truncate">
-          {pokemon.name}
+          {pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1)}
         </h2>
 
         <div className="flex flex-wrap items-center gap-space-xs">
@@ -145,14 +146,14 @@ export function Cards({ pokemon, layout = 'grid' }: CardsProps) {
               key={type.slot}
               className={`px-2.5 py-0.5 rounded-full font-label-sm text-label-sm ${type.color}`}
             >
-              {type.type.name.charAt(0).toUpperCase() + type.type.name.slice(1)}
+              {pokemonTypeTranslations[type.type.name] ?? type.type.name}
             </span>
           ))}
         </div>
 
         <button
           aria-label={`Ver detalhes de ${pokemon.name}`}
-          className="w-full mt-2 text-center py-2 bg-primary text-on-primary rounded-lg cursor-pointer hover:bg-primary-hover transition-colors"
+          className="w-full mt-2 text-center py-2 bg-primary text-[13px] text-on-primary rounded-lg cursor-pointer hover:bg-primary-hover transition-colors"
           onClick={() => handleNavigate(numericId)}
           type="button"
         >

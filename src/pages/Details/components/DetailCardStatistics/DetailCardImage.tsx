@@ -18,19 +18,19 @@ export function DetailCardStatistics({ pokemon }: DetailCardImageProps) {
     <div className="flex-1 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
       {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-md">
-        <div className="flex flex-row sm:flex-col gap-2">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-2">
+          <div className="flex items-center justify-start gap-2">
             <span className="font-mono-id text-mono-id text-primary font-bold">
               {pokemon.identification.generation} Pokédex • #
               {String(pokemon.identification.pokedexNumber).padStart(3, '0')}
             </span>
 
-            <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+            <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm text-center lg:text-left">
               {pokemon.identification.stage}
             </span>
           </div>
 
-          <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight mt-1">
+          <h1 className="text-left font-headline-lg text-headline-lg text-on-surface tracking-tight mt-1 lg:mt-0">
             {pokemon.identification.name.charAt(0).toUpperCase() +
               pokemon.identification.name.slice(1)}
           </h1>
